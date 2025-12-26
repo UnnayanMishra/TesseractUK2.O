@@ -1,0 +1,41 @@
+services:
+  api:
+    build: .
+    container_name: tesseract_backend_api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - SECRET_KEY=${SECRET_KEY}
+      - ALGORITHM=${ALGORITHM:-HS256}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      - API_V1_PREFIX=${API_V1_PREFIX:-/api/v1}
+      - PROJECT_NAME=${PROJECT_NAME:-Tesseract UK Backend}
+      - DEBUG=${DEBUG:-True}
+    volumes:
+      - .:/app
+    command: >
+      sh -c "
+        echo '========================================' &&
+        echo 'Starting Tesseract UK Backend API' &&
+        echo '========================================' &&
+        echo '' &&
+        echo 'Attempting database migrations...' &&
+        (alembic upgrade head 2>&1 || echo '⚠️  WARNING: Database migrations skipped (connection issue). API will start anyway.') &&
+        echo '' &&
+        echo '✅ Starting API server on port 8000...' &&
+        echo '📚 API Documentation: http://localhost:8000/docs' &&
+        echo '🔍 Health Check: http://localhost:8000/health' &&
+        echo '' &&
+        uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+      "
+    networks:
+      - tesseract_network
+    restart: unless-stopped
+
+networks:
+  tesseract_network:
+    driver: bridge
+

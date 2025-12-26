@@ -1,0 +1,5 @@
+# Python Reverse Tunnel - Requirements
+# This project uses only Python standard library, no external dependencies required!
+
+# Python 3.7+ is required for asyncio features
+
